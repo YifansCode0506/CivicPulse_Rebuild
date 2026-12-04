@@ -1,0 +1,9 @@
+.npm-cache/
+.verification/
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+/backend/civicpulse.db*
