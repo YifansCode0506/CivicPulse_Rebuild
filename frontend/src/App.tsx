@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import RegisterForm from './RegisterForm'
 
 function App() {
   const sectionTitle = 'Explore our community';
@@ -105,6 +106,8 @@ function App() {
             ))}
           </div>
         </section>
+
+        <RegisterForm />
       </main>
 
       <footer className="border-t border-stone-200 px-6 py-6 text-center text-xs leading-6 text-slate-500">
