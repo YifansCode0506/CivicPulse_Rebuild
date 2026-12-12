@@ -15,6 +15,7 @@ This log records the learning sessions so far, their verified outcomes, and the 
 - Project-facing text and documentation use English; teaching explanations use Chinese.
 - Learning approach: the learner writes code and runs commands, one small verifiable stage at a time. The assistant can inspect files and explain results; direct edits are made when specifically requested.
 - From 2026-12-12, each stage follows this workflow: implement, verify, update this log, then have the learner commit and push the stage before starting the next one.
+- The learner temporarily deferred Git submission during Stages 2.4–2.6, then asked to resume after verifying HTTP logout. These stages will share one Git checkpoint; later stages return to the normal verification-and-submission workflow unless requested otherwise.
 
 ## Session 1 — 2026-12-04 to 2026-12-05
 
@@ -220,8 +221,55 @@ Stage summary: the backend can verify an email/password pair against stored data
 Git handoff:
 
 - Stage files: `AuthenticatedUser.java`, `AuthenticationService.java`, `AuthenticationServiceTest.java`, and `PROGRESS.md`.
-- Planned commit message: `feat: verify user credentials`.
-- Acceptance is complete; the learner's commit and push are pending at the time of this entry.
+- Commit: `4e95668` — `feat: verify user credentials`. Follow-up inspection found it at local `main` and the locally recorded `origin/main`, with a clean working tree before Stage 2.4.
+
+### Stage 2.4: Server-side login sessions
+
+Completed and verified:
+
+1. Added `LoginSessionService` to start a new session, read the current identity, and invalidate a session on logout.
+2. Starting a login session invalidates the previous session and stores an `AuthenticatedUser` in a new session with a 30-minute idle timeout.
+3. Reading an anonymous request does not create a session; ending a missing session is harmless.
+4. Added `LoginSessionServiceTest` using Spring mock requests and sessions.
+5. Inspected the saved test report: `Tests run: 2, Failures: 0, Errors: 0, Skipped: 0`.
+
+Stage summary: server-side session behavior has been tested, including a new session ID, identity reuse across mock requests, and logout invalidation. Real HTTP login and cookie exchange are not yet implemented or verified at this checkpoint.
+
+Git status at this checkpoint: the learner explicitly deferred submission. These files are included in the combined Stages 2.4–2.6 handoff below.
+
+### Stage 2.5: HTTP login and current-user lookup
+
+Completed and verified:
+
+1. Added `SessionController` with JSON-only `POST /api/auth/login` and `GET /api/auth/me`.
+2. Connected validated login input to credential verification, then started a session only after successful authentication.
+3. Returned identity data without passwords or hashes and used `Cache-Control: no-store` for successful identity responses and current-user responses.
+4. Configured HttpOnly session cookies, SameSite=Lax, and cookie-only session tracking.
+5. The learner verified login using PowerShell's `-SessionVariable loginSession` and received the expected ordinary-user identity.
+6. A subsequent `/api/auth/me` request using `-WebSession $loginSession` returned the same identity without resubmitting credentials.
+7. A `/api/auth/me` request without the saved session returned HTTP 401.
+
+Stage summary: login now works over HTTP, and a client can reuse its session cookie to retrieve the current identity. Verification was performed manually with PowerShell; the frontend login interface and HTTP logout have not yet been completed. The assistant inspected the controller and configuration and recorded the learner's results.
+
+Git status at this checkpoint: submission was still deferred. These files are included in the combined Stages 2.4–2.6 handoff below.
+
+### Stage 2.6: HTTP logout
+
+Completed and verified:
+
+1. Added JSON-only `POST /api/auth/logout` to `SessionController`, calling the existing session invalidation service.
+2. The endpoint returns HTTP 204 with no response body and `Cache-Control: no-store`.
+3. The learner confirmed the manual HTTP sequence: log in, log out with the saved client session (204), query `/api/auth/me` using that same session (401), and repeat logout (204).
+
+Stage summary: the backend now supports HTTP login, current-user lookup, and logout. The old client session cannot retrieve an identity after logout. Repeating logout succeeds without creating a new authenticated session. Browser login/logout controls remain to be implemented; the HTTP checks were performed through PowerShell.
+
+### Combined Git handoff: Stages 2.4–2.6
+
+- The learner confirmed the logout acceptance checks and explicitly resumed Git submission.
+- Files: `LoginSessionService.java`, `SessionController.java`, `LoginSessionServiceTest.java`, `backend/src/main/resources/application.properties`, and `PROGRESS.md`.
+- Planned commit message: `feat: add session login and logout`.
+- Session-service tests and manual login/current-user/logout checks are complete. The assistant reviewed the source and updated this log; no new tests were run during this documentation update.
+- Commit and push are the learner's next actions and have not yet been confirmed at the time of this entry.
 
 ## Current file map
 
@@ -242,20 +290,22 @@ Git handoff:
 | `backend/src/main/java/com/civicpulse/backend/UserRepository.java` | Parameterized lookup of a user by email |
 | `backend/src/main/java/com/civicpulse/backend/AuthenticatedUser.java` | Verified identity containing no password hash |
 | `backend/src/main/java/com/civicpulse/backend/AuthenticationService.java` | Verify credentials using the repository and password encoder |
+| `backend/src/main/java/com/civicpulse/backend/LoginSessionService.java` | Start, read, and invalidate server-side login sessions |
 | `backend/src/main/java/com/civicpulse/backend/AuthController.java` | Registration endpoint |
+| `backend/src/main/java/com/civicpulse/backend/SessionController.java` | HTTP login, current-user lookup, and logout endpoints |
 | `backend/src/test/java/com/civicpulse/backend/PasswordEncodingTest.java` | Password encoding and matching checks |
 | `backend/src/test/java/com/civicpulse/backend/LoginRequestTest.java` | Valid, empty-password, and invalid-email input checks |
 | `backend/src/test/java/com/civicpulse/backend/UserRepositoryTest.java` | User lookup checks against an isolated temporary SQLite database |
 | `backend/src/test/java/com/civicpulse/backend/AuthenticationServiceTest.java` | Correct-password, wrong-password, and unknown-account checks |
+| `backend/src/test/java/com/civicpulse/backend/LoginSessionServiceTest.java` | Session renewal, identity retrieval, anonymous access, and invalidation checks |
 
 ## Resume here next time
 
-1. Complete or confirm the Stage 2.3 Git commit and push, checking repository state before repeating any commands.
-2. Continue Stage 2 with login/session handling, current-user lookup, and logout in subsequent small steps. Input validation, database lookup, and credential verification are already complete.
-3. Continue with the frontend login experience.
-4. Add authenticated event creation, first in the backend and then in the frontend.
-5. Add administrator approval, first in the backend and then in the frontend.
-6. Restrict public event listing to approved events and verify the complete workflow.
+1. Complete or confirm the combined Stages 2.4–2.6 commit and push. Check Git state before repeating submission commands.
+2. Start Stage 3 in small steps: add frontend login submission, display the current user, restore the displayed identity after refresh using `/api/auth/me`, and add logout controls.
+3. Add authenticated event creation, first in the backend and then in the frontend.
+4. Add administrator approval, first in the backend and then in the frontend.
+5. Restrict public event listing to approved events and verify the complete workflow.
 
 The sequence above is a roadmap, not a request to implement all steps at once.
 
