@@ -154,8 +154,53 @@ Registration now works from the browser through the Java API to SQLite. Successf
 - Branch: `main`.
 - Remote: `origin`, configured for the CivicPulse_Rebuild repository on GitHub.
 - Stage files: `frontend/src/RegisterForm.tsx` and `PROGRESS.md`.
-- Planned commit message: `feat: connect registration form to backend`.
-- At the time of this entry, acceptance checks are complete and the commit/push are the learner's next actions. They have not yet been reported as successful.
+- Commit: `cc728ed` — `feat: connect registration form to backend`.
+- Follow-up inspection found this commit at both local `main` and the locally recorded `origin/main`, with a clean working tree before Stage 2.1 began.
+
+### Stage 2.1: Login input and validation
+
+Completed and verified:
+
+1. Added `LoginRequest` with required email and password fields, email-format validation, and length limits.
+2. Kept registration and login request types separate. Login checks existing credentials rather than enforcing the registration password minimum again.
+3. Added `LoginRequestTest`, which directly invokes the validator and checks three cases: valid input, an empty password, and an invalid email.
+4. Ran the targeted test with `.\mvnw.cmd "-Dtest=LoginRequestTest" test`.
+5. The learner reported, and the saved Surefire report confirmed, `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`.
+
+Concepts learned:
+
+- A test class needs an executable method marked with `@Test`; an empty class alone does not create a test.
+- `validator.validate(...)` returns the validation problems, and `.isEmpty()` indicates whether none were found.
+- Input-format validation does not verify account existence or password correctness.
+
+Stage summary: login input is now defined and its basic validation is tested. No login endpoint or authenticated session has been implemented yet. The assistant inspected the source and saved report without rerunning the test.
+
+Git handoff:
+
+- Stage files: `LoginRequest.java`, `LoginRequestTest.java`, and `PROGRESS.md`.
+- Code commit: `71485a9` — `feat: add validated login request`. Follow-up inspection found it at local `main` and the locally recorded `origin/main`.
+- This stage's documentation was not included in that commit and is being carried into the Stage 2.2 checkpoint.
+
+### Stage 2.2: Find stored users by email
+
+Completed and verified:
+
+1. Added the internal `StoredUser` record containing the database ID, email, password hash, and role. This record is not an API response.
+2. Added `UserRepository.findByEmail`, using a prepared statement and `Optional` to represent a found or missing user.
+3. Made the repository database URL configurable, defaulting to `jdbc:sqlite:civicpulse.db`.
+4. Added `UserRepositoryTest`, which creates its own SQLite database in a JUnit temporary directory and does not modify the application database.
+5. Verified case-insensitive email lookup, all returned fields, an unknown email returning an empty result, and SQL-like input being treated as a parameter rather than an instruction.
+6. The learner ran `.\mvnw.cmd "-Dtest=UserRepositoryTest" test`. The reported output and saved Surefire report both show `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`.
+
+Concepts learned: separating database access into a repository, configuring a constructor argument with `@Value`, representing missing results with `Optional`, and testing database behavior with `@TempDir`.
+
+Stage summary: the backend can now look up a stored user by email through a reusable repository. Password verification against that user, login endpoints, and sessions are still pending. The assistant reviewed the files and existing test report without rerunning the test.
+
+Git handoff:
+
+- Stage files: `StoredUser.java`, `UserRepository.java`, `UserRepositoryTest.java`, and `PROGRESS.md`.
+- Planned commit message: `feat: add user lookup by email`.
+- Acceptance is complete; the learner's commit and push are pending at the time of this entry.
 
 ## Current file map
 
@@ -171,13 +216,18 @@ Registration now works from the browser through the Java API to SQLite. Successf
 | `backend/src/main/java/com/civicpulse/backend/DatabaseInitializer.java` | Create tables and seed sample events |
 | `backend/src/main/java/com/civicpulse/backend/PasswordConfig.java` | Shared password encoder configuration |
 | `backend/src/main/java/com/civicpulse/backend/RegisterRequest.java` | Registration input and validation rules |
+| `backend/src/main/java/com/civicpulse/backend/LoginRequest.java` | Login input and validation rules |
+| `backend/src/main/java/com/civicpulse/backend/StoredUser.java` | Internal database user record, including the password hash |
+| `backend/src/main/java/com/civicpulse/backend/UserRepository.java` | Parameterized lookup of a user by email |
 | `backend/src/main/java/com/civicpulse/backend/AuthController.java` | Registration endpoint |
 | `backend/src/test/java/com/civicpulse/backend/PasswordEncodingTest.java` | Password encoding and matching checks |
+| `backend/src/test/java/com/civicpulse/backend/LoginRequestTest.java` | Valid, empty-password, and invalid-email input checks |
+| `backend/src/test/java/com/civicpulse/backend/UserRepositoryTest.java` | User lookup checks against an isolated temporary SQLite database |
 
 ## Resume here next time
 
-1. Complete or confirm the Stage 1 Git commit and push, checking repository state before repeating any commands.
-2. Start Stage 2: backend login, session handling, current-user lookup, and logout. Split the work into smaller teaching steps as needed.
+1. Complete or confirm the Stage 2.2 Git commit and push, including the outstanding progress-log updates, checking repository state before repeating any commands.
+2. Continue with Stage 2.3: use the repository and password encoder to verify credentials. Then implement login/session handling, current-user lookup, and logout in subsequent small steps. Input validation and database lookup are already complete.
 3. Continue with the frontend login experience.
 4. Add authenticated event creation, first in the backend and then in the frontend.
 5. Add administrator approval, first in the backend and then in the frontend.
