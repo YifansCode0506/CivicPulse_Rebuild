@@ -1,8 +1,8 @@
 # CivicPulse Learning Progress
 
-Last updated: 2026-12-09 (Australia/Adelaide)
+Last updated: 2026-12-12 (Australia/Adelaide)
 
-This log records the two learning sessions so far, their verified outcomes, and the next small step. A step is marked verified only when supported by an observed result or a reported check. Files being present does not by itself confirm that they work in the browser.
+This log records the learning sessions so far, their verified outcomes, and the next small step. A step is marked verified only when supported by an observed result or a reported check. Files being present does not by itself confirm that they work in the browser.
 
 ## Project direction
 
@@ -14,6 +14,7 @@ This log records the two learning sessions so far, their verified outcomes, and 
 - Out of scope for this version: business promotions, comments, and following.
 - Project-facing text and documentation use English; teaching explanations use Chinese.
 - Learning approach: the learner writes code and runs commands, one small verifiable stage at a time. The assistant can inspect files and explain results; direct edits are made when specifically requested.
+- From 2026-12-12, each stage follows this workflow: implement, verify, update this log, then have the learner commit and push the stage before starting the next one.
 
 ## Session 1 — 2026-12-04 to 2026-12-05
 
@@ -85,12 +86,12 @@ At the session pause, the instructions for creating the SQLite database and even
 
 These registration checks were manual HTTP checks, not automated controller tests.
 
-### Implemented, awaiting acceptance checks
+### Implemented, awaiting acceptance checks at this session's close
 
 - `frontend/src/RegisterForm.tsx` exists with controlled email and password inputs, labels, autocomplete settings, and password-length guidance.
 - `App.tsx` imports and displays `<RegisterForm />` below the events section.
-- Submission currently only calls `preventDefault()`. There is no submit button or registration API request in this component yet.
-- Browser verification and a frontend build after this latest form change have not been reported. They remain the first checks for the next session.
+- At this point, submission only called `preventDefault()`. There was no submit button or registration API request in this component yet.
+- Browser verification and a frontend build after this form change had not been reported. Session 3 completed submission and the acceptance checks.
 
 ### Concepts learned
 
@@ -118,12 +119,50 @@ Events are now read from a persistent SQLite database. The registration backend 
 
 Registration does not yet create a logged-in session. Login, event creation, and administrator approval have not been implemented. The current homepage shows sample events; it does not yet filter events through an approval workflow.
 
+## Session 3 — 2026-12-12
+
+### Stage 1: Browser registration
+
+Implemented and verified by the learner:
+
+1. Connected `RegisterForm.tsx` to `POST /api/auth/register` with a JSON request body.
+2. Added submitting, success, and error state, a submit button, and accessible feedback messages.
+3. Disabled the inputs and submit button while a request is in progress.
+4. Cleared the inputs after a successful registration and restored submission controls after completion or failure.
+5. Confirmed successful registration with a new practice email, duplicate-email rejection, browser rejection of a short password, and failure feedback with button recovery when the backend is stopped.
+6. Ran `npm.cmd run build` successfully: TypeScript checking and Vite production build passed.
+7. Ran `npm.cmd run lint`: 0 warnings and 0 errors.
+
+The browser checks and build/lint outputs were reported by the learner. The assistant reviewed the source diff and updated this document without rerunning those checks.
+
+### Concepts learned
+
+- A form's `onSubmit` receives a function to call when submission occurs.
+- `preventDefault()` prevents the browser's default form navigation.
+- `JSON.stringify` converts the input values into the JSON request body.
+- HTTP status codes select the appropriate success or rejection feedback.
+- A `finally` block restores submission state after either success or failure.
+- Conditional button text and disabled controls communicate the pending state.
+- A Git commit saves a local stage checkpoint; a push sends the commit to the configured remote repository.
+
+### Stage summary
+
+Registration now works from the browser through the Java API to SQLite. Successful requests clear the form, and rejection or service failure produces feedback. Login and session handling remain the next feature; registration itself does not sign the user in.
+
+### Git handoff
+
+- Branch: `main`.
+- Remote: `origin`, configured for the CivicPulse_Rebuild repository on GitHub.
+- Stage files: `frontend/src/RegisterForm.tsx` and `PROGRESS.md`.
+- Planned commit message: `feat: connect registration form to backend`.
+- At the time of this entry, acceptance checks are complete and the commit/push are the learner's next actions. They have not yet been reported as successful.
+
 ## Current file map
 
 | File | Purpose |
 | --- | --- |
 | `frontend/src/App.tsx` | Homepage, event fetching, loading/error/empty states, and form placement |
-| `frontend/src/RegisterForm.tsx` | Registration inputs; submission is not connected yet |
+| `frontend/src/RegisterForm.tsx` | Registration inputs, API submission, pending state, and success/error feedback |
 | `frontend/vite.config.ts` | React/Tailwind configuration and development API proxy |
 | `backend/pom.xml` | Backend dependencies and build configuration |
 | `backend/src/main/java/com/civicpulse/backend/HealthController.java` | Health endpoint |
@@ -137,11 +176,12 @@ Registration does not yet create a logged-in session. Login, event creation, and
 
 ## Resume here next time
 
-1. Verify the new registration inputs in the browser: typing, editing, clearing, password masking, and the existing event list.
-2. Run the frontend build and resolve any reported issues.
-3. In the next small implementation stage, add a submit button and POST the form data to `/api/auth/register`.
-4. Handle pending submission, success, rejected input, and network failure in the form.
-5. Continue toward login, authenticated event creation, administrator approval, and public display of approved events in later stages.
+1. Complete or confirm the Stage 1 Git commit and push, checking repository state before repeating any commands.
+2. Start Stage 2: backend login, session handling, current-user lookup, and logout. Split the work into smaller teaching steps as needed.
+3. Continue with the frontend login experience.
+4. Add authenticated event creation, first in the backend and then in the frontend.
+5. Add administrator approval, first in the backend and then in the frontend.
+6. Restrict public event listing to approved events and verify the complete workflow.
 
 The sequence above is a roadmap, not a request to implement all steps at once.
 
@@ -186,7 +226,7 @@ Press `Ctrl+C` in each running server terminal to stop it. This document update 
 
 ## Format for future session entries
 
-Append an entry when a learning session is wrapped up, and update the resume checklist:
+Append or update an entry when a learning stage or session is wrapped up, and update the resume checklist. Include its acceptance results and Git checkpoint before proceeding to the next stage:
 
 ```markdown
 ## Session N — YYYY-MM-DD
