@@ -7,6 +7,8 @@ function App() {
   const sectionTitle = 'Explore our community';
   const [currentUser, setCurrentUser] =
   useState<AuthenticatedUser | null>(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [authError, setAuthError] = useState('')
   type CommunityEvent = {
       id: number
       title: string
@@ -45,6 +47,52 @@ function App() {
     }
 
     loadEvents()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
+  
+  useEffect(() => {
+    let ignore = false
+
+    async function loadCurrentUser() {
+      try {
+        const response = await fetch('/api/auth/me', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        })
+
+        if (response.status === 401) {
+          if (!ignore) {
+            setCurrentUser(null)
+          }
+          return
+        }
+
+        if (!response.ok) {
+          throw new Error('Failed to check session')
+        }
+
+        const user: AuthenticatedUser = await response.json()
+
+        if (!ignore) {
+          setCurrentUser(user)
+        }
+      } catch {
+        if (!ignore) {
+          setAuthError(
+            'Unable to check your sign-in status. Please refresh to try again.',
+          )
+        }
+      } finally {
+        if (!ignore) {
+          setAuthLoading(false)
+        }
+      }
+    }
+
+    loadCurrentUser()
 
     return () => {
       ignore = true
@@ -111,19 +159,27 @@ function App() {
           </div>
         </section>
 
-        {currentUser ? (
-          <section className="mt-12 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-            <h2 className="text-2xl font-bold">You are signed in</h2>
-            <p role="status" className="mt-2 text-emerald-900">
-              Signed in as {currentUser.email}
+        {authLoading ? (
+          <p role="status" className="mt-12">
+            Checking your sign-in status...
+          </p>
+          ) : authError ? (
+            <p role="alert" className="mt-12 text-red-700">
+              {authError}
             </p>
-          </section>
-        ) : (
-          <>
-            <LoginForm onLogin={setCurrentUser} />
-            <RegisterForm />
-          </>
-        )}
+          ) : currentUser ? (
+            <section className="mt-12 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+              <h2 className="text-2xl font-bold">You are signed in</h2>
+              <p role="status" className="mt-2 text-emerald-900">
+                Signed in as {currentUser.email}
+              </p>
+            </section>
+          ) : (
+            <>
+              <LoginForm onLogin={setCurrentUser} />
+              <RegisterForm />
+            </>
+          )}
       </main>
 
       <footer className="border-t border-stone-200 px-6 py-6 text-center text-xs leading-6 text-slate-500">

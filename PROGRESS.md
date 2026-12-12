@@ -1,6 +1,6 @@
 # CivicPulse Learning Progress
 
-Last updated: 2026-12-12 (Australia/Adelaide)
+Last updated: 2026-12-13 (Australia/Adelaide)
 
 This log records the learning sessions so far, their verified outcomes, and the next small step. A step is marked verified only when supported by an observed result or a reported check. Files being present does not by itself confirm that they work in the browser.
 
@@ -288,14 +288,36 @@ Stage summary: users can now sign in from the homepage and see their email. The 
 Git handoff:
 
 - Stage files: `frontend/src/App.tsx`, `frontend/src/LoginForm.tsx`, `frontend/src/types.ts`, and `PROGRESS.md`.
-- Planned commit message: `feat: add browser login form`.
-- Acceptance checks are complete; the learner's commit and push are pending.
+- Commit: `2907ddd` — `feat: add browser login form`.
+- Follow-up inspection found this commit at local `main` and the locally recorded `origin/main`, with a clean working tree before Stage 3.2 began.
+
+## Session 4 — 2026-12-13
+
+### Stage 3.2: Restore the displayed identity after refresh
+
+Completed and verified:
+
+1. Added a separate effect in `App.tsx` to request `/api/auth/me` with same-origin credentials and without using the browser response cache.
+2. Added authentication-loading and authentication-error states. HTTP 401 displays the login and registration forms; a successful response restores the user identity; other failures display an error.
+3. Added effect cleanup to ignore results from a request whose effect has been cleaned up.
+4. The learner reported a successful `npm.cmd run build` and `npm.cmd run lint` with 0 warnings and 0 errors.
+5. The learner confirmed all four browser checks: identity restored after refreshing while signed in; forms shown in a new private window; an authentication-check error after stopping the backend and refreshing; and recovery after restarting the backend and refreshing.
+
+Concepts learned: React state resets on page reload while a session cookie may remain valid; the backend determines whether that session is authenticated; checking, anonymous, authenticated, and failed-check states have different meanings. A backend restart can discard the current in-memory sessions.
+
+Stage summary: the homepage now checks the existing session on load and restores the signed-in display when the session remains valid. A failed request is distinguished from a confirmed anonymous response. Browser logout controls are the next small stage. The assistant inspected the source and recorded the learner's checks without rerunning the build, lint, or browser checks.
+
+Git handoff:
+
+- Stage files: `frontend/src/App.tsx` and `PROGRESS.md`.
+- Planned commit message: `feat: restore login state on page refresh`.
+- Acceptance checks are complete; the learner's commit and push are pending. A trailing-space-only line in `App.tsx` was flagged for the learner to clean up before staging.
 
 ## Current file map
 
 | File | Purpose |
 | --- | --- |
-| `frontend/src/App.tsx` | Homepage, event fetching, loading/error/empty states, and signed-in identity display |
+| `frontend/src/App.tsx` | Homepage, event fetching, loading/error/empty states, session lookup on load, and signed-in identity display |
 | `frontend/src/RegisterForm.tsx` | Registration inputs, API submission, pending state, and success/error feedback |
 | `frontend/src/LoginForm.tsx` | Login inputs, API submission, pending state, and error feedback |
 | `frontend/src/types.ts` | Shared frontend authenticated-user type |
@@ -323,8 +345,8 @@ Git handoff:
 
 ## Resume here next time
 
-1. Complete or confirm the Stage 3.1 commit and push. Check Git state before repeating submission commands.
-2. Stage 3.2: restore the displayed identity after refresh using `/api/auth/me`. Add browser logout controls in a subsequent small stage.
+1. Complete or confirm the Stage 3.2 commit and push. Check Git state before repeating submission commands.
+2. Stage 3.3: add browser logout controls, verify session invalidation after refresh, and handle submission failure.
 3. Add authenticated event creation, first in the backend and then in the frontend.
 4. Add administrator approval, first in the backend and then in the frontend.
 5. Restrict public event listing to approved events and verify the complete workflow.
