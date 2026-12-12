@@ -199,7 +199,28 @@ Stage summary: the backend can now look up a stored user by email through a reus
 Git handoff:
 
 - Stage files: `StoredUser.java`, `UserRepository.java`, `UserRepositoryTest.java`, and `PROGRESS.md`.
-- Planned commit message: `feat: add user lookup by email`.
+- Commit: `53058ee` — `feat: add user lookup by email`. Follow-up inspection found it at both local `main` and the locally recorded `origin/main`.
+
+### Stage 2.3: Verify stored credentials
+
+Completed and verified:
+
+1. Added `AuthenticatedUser`, containing only the user ID, email, and role, without a password or password hash.
+2. Added `AuthenticationService`, combining the user repository with the configured password encoder.
+3. Implemented successful credential verification as an `Optional<AuthenticatedUser>` result; an unknown account or wrong password returns an empty result.
+4. Included a dummy hash comparison for unknown accounts to reduce the obvious processing-time difference from an immediate return. This is not a claim of identical execution times.
+5. Added `AuthenticationServiceTest`, which uses a temporary SQLite database and a real encoded practice password.
+6. Verified that the correct password returns the expected identity, an incorrect password fails, and an unknown account fails.
+7. The learner ran `.\mvnw.cmd "-Dtest=AuthenticationServiceTest" test`. The reported output and saved Surefire report both show `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`.
+
+Concepts learned: separating business logic into a service, injecting existing components, verifying a password with `matches`, and returning an identity without exposing stored password hashes.
+
+Stage summary: the backend can verify an email/password pair against stored data. This service does not yet expose an HTTP login endpoint or establish a logged-in session. The assistant reviewed the files and saved test report without rerunning the test.
+
+Git handoff:
+
+- Stage files: `AuthenticatedUser.java`, `AuthenticationService.java`, `AuthenticationServiceTest.java`, and `PROGRESS.md`.
+- Planned commit message: `feat: verify user credentials`.
 - Acceptance is complete; the learner's commit and push are pending at the time of this entry.
 
 ## Current file map
@@ -219,15 +240,18 @@ Git handoff:
 | `backend/src/main/java/com/civicpulse/backend/LoginRequest.java` | Login input and validation rules |
 | `backend/src/main/java/com/civicpulse/backend/StoredUser.java` | Internal database user record, including the password hash |
 | `backend/src/main/java/com/civicpulse/backend/UserRepository.java` | Parameterized lookup of a user by email |
+| `backend/src/main/java/com/civicpulse/backend/AuthenticatedUser.java` | Verified identity containing no password hash |
+| `backend/src/main/java/com/civicpulse/backend/AuthenticationService.java` | Verify credentials using the repository and password encoder |
 | `backend/src/main/java/com/civicpulse/backend/AuthController.java` | Registration endpoint |
 | `backend/src/test/java/com/civicpulse/backend/PasswordEncodingTest.java` | Password encoding and matching checks |
 | `backend/src/test/java/com/civicpulse/backend/LoginRequestTest.java` | Valid, empty-password, and invalid-email input checks |
 | `backend/src/test/java/com/civicpulse/backend/UserRepositoryTest.java` | User lookup checks against an isolated temporary SQLite database |
+| `backend/src/test/java/com/civicpulse/backend/AuthenticationServiceTest.java` | Correct-password, wrong-password, and unknown-account checks |
 
 ## Resume here next time
 
-1. Complete or confirm the Stage 2.2 Git commit and push, including the outstanding progress-log updates, checking repository state before repeating any commands.
-2. Continue with Stage 2.3: use the repository and password encoder to verify credentials. Then implement login/session handling, current-user lookup, and logout in subsequent small steps. Input validation and database lookup are already complete.
+1. Complete or confirm the Stage 2.3 Git commit and push, checking repository state before repeating any commands.
+2. Continue Stage 2 with login/session handling, current-user lookup, and logout in subsequent small steps. Input validation, database lookup, and credential verification are already complete.
 3. Continue with the frontend login experience.
 4. Add authenticated event creation, first in the backend and then in the frontend.
 5. Add administrator approval, first in the backend and then in the frontend.
