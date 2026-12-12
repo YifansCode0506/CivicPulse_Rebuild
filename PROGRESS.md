@@ -267,16 +267,38 @@ Stage summary: the backend now supports HTTP login, current-user lookup, and log
 
 - The learner confirmed the logout acceptance checks and explicitly resumed Git submission.
 - Files: `LoginSessionService.java`, `SessionController.java`, `LoginSessionServiceTest.java`, `backend/src/main/resources/application.properties`, and `PROGRESS.md`.
-- Planned commit message: `feat: add session login and logout`.
+- Commit: `4db97a7` — `feat: add session login and logout`.
 - Session-service tests and manual login/current-user/logout checks are complete. The assistant reviewed the source and updated this log; no new tests were run during this documentation update.
-- Commit and push are the learner's next actions and have not yet been confirmed at the time of this entry.
+- Follow-up inspection found this commit at local `main` and the locally recorded `origin/main`, with a clean working tree before Stage 3.1 began.
+
+### Stage 3.1: Browser login and identity display
+
+Completed and verified:
+
+1. Added a shared frontend `AuthenticatedUser` type containing the ID, email, and role.
+2. Added `LoginForm.tsx` with controlled inputs, JSON submission to `/api/auth/login`, session-cookie handling, a pending state, and error feedback.
+3. Connected the form's `onLogin` callback to `App` state. Successful login displays the email and hides the login and registration forms.
+4. The learner confirmed all four browser acceptance checks: incorrect-password feedback; backend-unavailable feedback with button recovery; successful login after restarting the backend; and continued normal event-list display.
+5. The learner reported a successful `npm.cmd run build` and `npm.cmd run lint` with 0 warnings and 0 errors.
+
+Concepts learned: passing callbacks through props, keeping shared state in the parent component, conditional rendering, grouping JSX with fragments, and distinguishing build checks from browser behavior checks.
+
+Stage summary: users can now sign in from the homepage and see their email. The displayed identity is currently held in React memory; refreshing the page resets that display even if the server session is still valid. Restoring the identity after refresh and adding browser logout controls remain for later stages. The assistant reviewed the source and recorded the learner's checks without rerunning them.
+
+Git handoff:
+
+- Stage files: `frontend/src/App.tsx`, `frontend/src/LoginForm.tsx`, `frontend/src/types.ts`, and `PROGRESS.md`.
+- Planned commit message: `feat: add browser login form`.
+- Acceptance checks are complete; the learner's commit and push are pending.
 
 ## Current file map
 
 | File | Purpose |
 | --- | --- |
-| `frontend/src/App.tsx` | Homepage, event fetching, loading/error/empty states, and form placement |
+| `frontend/src/App.tsx` | Homepage, event fetching, loading/error/empty states, and signed-in identity display |
 | `frontend/src/RegisterForm.tsx` | Registration inputs, API submission, pending state, and success/error feedback |
+| `frontend/src/LoginForm.tsx` | Login inputs, API submission, pending state, and error feedback |
+| `frontend/src/types.ts` | Shared frontend authenticated-user type |
 | `frontend/vite.config.ts` | React/Tailwind configuration and development API proxy |
 | `backend/pom.xml` | Backend dependencies and build configuration |
 | `backend/src/main/java/com/civicpulse/backend/HealthController.java` | Health endpoint |
@@ -301,8 +323,8 @@ Stage summary: the backend now supports HTTP login, current-user lookup, and log
 
 ## Resume here next time
 
-1. Complete or confirm the combined Stages 2.4–2.6 commit and push. Check Git state before repeating submission commands.
-2. Start Stage 3 in small steps: add frontend login submission, display the current user, restore the displayed identity after refresh using `/api/auth/me`, and add logout controls.
+1. Complete or confirm the Stage 3.1 commit and push. Check Git state before repeating submission commands.
+2. Stage 3.2: restore the displayed identity after refresh using `/api/auth/me`. Add browser logout controls in a subsequent small stage.
 3. Add authenticated event creation, first in the backend and then in the frontend.
 4. Add administrator approval, first in the backend and then in the frontend.
 5. Restrict public event listing to approved events and verify the complete workflow.

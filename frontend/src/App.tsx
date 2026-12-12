@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
 import RegisterForm from './RegisterForm'
+import LoginForm from './LoginForm'
+import type { AuthenticatedUser } from './types'
 
 function App() {
   const sectionTitle = 'Explore our community';
+  const [currentUser, setCurrentUser] =
+  useState<AuthenticatedUser | null>(null)
   type CommunityEvent = {
       id: number
       title: string
@@ -107,7 +111,19 @@ function App() {
           </div>
         </section>
 
-        <RegisterForm />
+        {currentUser ? (
+          <section className="mt-12 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+            <h2 className="text-2xl font-bold">You are signed in</h2>
+            <p role="status" className="mt-2 text-emerald-900">
+              Signed in as {currentUser.email}
+            </p>
+          </section>
+        ) : (
+          <>
+            <LoginForm onLogin={setCurrentUser} />
+            <RegisterForm />
+          </>
+        )}
       </main>
 
       <footer className="border-t border-stone-200 px-6 py-6 text-center text-xs leading-6 text-slate-500">
