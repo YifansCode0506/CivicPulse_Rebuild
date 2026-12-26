@@ -1,6 +1,6 @@
 # CivicPulse Learning Progress
 
-Last updated: 2026-12-13 (Australia/Adelaide)
+Last updated: 2026-12-26 (Australia/Adelaide)
 
 This log records the learning sessions so far, their verified outcomes, and the next small step. A step is marked verified only when supported by an observed result or a reported check. Files being present does not by itself confirm that they work in the browser.
 
@@ -310,14 +310,36 @@ Stage summary: the homepage now checks the existing session on load and restores
 Git handoff:
 
 - Stage files: `frontend/src/App.tsx` and `PROGRESS.md`.
-- Planned commit message: `feat: restore login state on page refresh`.
-- Acceptance checks are complete; the learner's commit and push are pending. A trailing-space-only line in `App.tsx` was flagged for the learner to clean up before staging.
+- Commit `aeefeae` — `feat: restore login state on page refresh`.
+- Local `main` and the locally recorded `origin/main` both pointed to this commit when Stage 3.3 began.
+
+## Session 5 — 2026-12-26
+
+### Stage 3.3 — Sign out from the homepage
+
+The learner added a **Sign out** button below the signed-in email in `App.tsx`. Clicking it sends a JSON `POST` request to `/api/auth/logout` with the session cookie. The button is disabled while the request is pending.
+
+The frontend clears `currentUser` after HTTP 204. This response has no body to parse. If the request fails, the page keeps the last displayed identity, shows an error, and enables another attempt.
+
+#### Verification
+
+- The assistant reviewed the changes and ran `npm.cmd run build` and `npm.cmd run lint`. Both passed.
+- The learner indicated the stage was ready to commit. Individual browser results were not reported. The browser checklist covered button visibility, return to the forms after sign-out, remaining signed out after refresh, and error recovery when the backend is unavailable.
+
+#### Stage summary
+
+The homepage now supports sign-in, session lookup on refresh, and sign-out. Refreshing after sign-out checks whether the server still recognizes the session, since the page requests `/api/auth/me` again.
+
+#### Git handoff
+
+- Include `frontend/src/App.tsx` and `PROGRESS.md` in `feat: add browser sign-out`.
+- The learner will commit and push this stage from `main`.
 
 ## Current file map
 
 | File | Purpose |
 | --- | --- |
-| `frontend/src/App.tsx` | Homepage, event fetching, loading/error/empty states, session lookup on load, and signed-in identity display |
+| `frontend/src/App.tsx` | Homepage, event fetching, session lookup on load, signed-in identity display, and sign-out controls |
 | `frontend/src/RegisterForm.tsx` | Registration inputs, API submission, pending state, and success/error feedback |
 | `frontend/src/LoginForm.tsx` | Login inputs, API submission, pending state, and error feedback |
 | `frontend/src/types.ts` | Shared frontend authenticated-user type |
@@ -345,8 +367,8 @@ Git handoff:
 
 ## Resume here next time
 
-1. Complete or confirm the Stage 3.2 commit and push. Check Git state before repeating submission commands.
-2. Stage 3.3: add browser logout controls, verify session invalidation after refresh, and handle submission failure.
+1. Confirm the Stage 3.3 commit and push. Check Git state before repeating submission commands.
+2. Stage 4.1 will cover how to link each new event to its creator while preserving the existing sample events.
 3. Add authenticated event creation, first in the backend and then in the frontend.
 4. Add administrator approval, first in the backend and then in the frontend.
 5. Restrict public event listing to approved events and verify the complete workflow.

@@ -9,6 +9,8 @@ function App() {
   useState<AuthenticatedUser | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authError, setAuthError] = useState('')
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
   type CommunityEvent = {
       id: number
       title: string
@@ -98,7 +100,37 @@ function App() {
       ignore = true
     }
   }, [])
+  async function handleSignOut() {
+    if (signingOut) {
+      return
+    }
 
+    setSigningOut(true)
+    setSignOutError('')
+
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+      })
+
+      if (response.status !== 204) {
+        throw new Error('Failed to sign out')
+      }
+
+      setCurrentUser(null)
+    } catch {
+      setSignOutError(
+        'Unable to sign out. Please try again.',
+      )
+    } finally {
+      setSigningOut(false)
+    }
+  }
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-slate-900">
       <header className="border-b border-stone-200 bg-white">
@@ -173,6 +205,20 @@ function App() {
               <p role="status" className="mt-2 text-emerald-900">
                 Signed in as {currentUser.email}
               </p>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="mt-4 rounded-lg bg-emerald-800 px-5 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {signingOut ? 'Signing out...' : 'Sign out'}
+              </button>
+
+              {signOutError && (
+                <p role="alert" className="mt-4 text-red-700">
+                  {signOutError}
+                </p>
+              )}
             </section>
           ) : (
             <>
