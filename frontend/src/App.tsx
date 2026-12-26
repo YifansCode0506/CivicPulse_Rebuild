@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import RegisterForm from './RegisterForm'
 import LoginForm from './LoginForm'
+import CreateEventForm from './CreateEventForm'
 import type { AuthenticatedUser } from './types'
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
   const [authError, setAuthError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
+  const [sessionNotice, setSessionNotice] = useState('')
   type CommunityEvent = {
       id: number
       title: string
@@ -100,6 +102,13 @@ function App() {
       ignore = true
     }
   }, [])
+  function handleSessionExpired() {
+    setCurrentUser(null)
+    setSignOutError('')
+    setSessionNotice(
+      'Your session has expired. Please sign in again.',
+    )
+  }
   async function handleSignOut() {
     if (signingOut) {
       return
@@ -195,16 +204,21 @@ function App() {
           <p role="status" className="mt-12">
             Checking your sign-in status...
           </p>
-          ) : authError ? (
-            <p role="alert" className="mt-12 text-red-700">
-              {authError}
-            </p>
-          ) : currentUser ? (
+        ) : authError ? (
+          <p role="alert" className="mt-12 text-red-700">
+            {authError}
+          </p>
+        ) : currentUser ? (
+          <>
             <section className="mt-12 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-              <h2 className="text-2xl font-bold">You are signed in</h2>
+              <h2 className="text-2xl font-bold">
+                You are signed in
+              </h2>
+
               <p role="status" className="mt-2 text-emerald-900">
                 Signed in as {currentUser.email}
               </p>
+
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -220,12 +234,29 @@ function App() {
                 </p>
               )}
             </section>
-          ) : (
-            <>
-              <LoginForm onLogin={setCurrentUser} />
-              <RegisterForm />
-            </>
-          )}
+
+            <CreateEventForm
+              onSessionExpired={handleSessionExpired}
+            />
+          </>
+        ) : (
+          <>
+            {sessionNotice && (
+              <p role="alert" className="mt-8 text-amber-800">
+                {sessionNotice}
+              </p>
+            )}
+
+            <LoginForm
+              onLogin={(user) => {
+                setCurrentUser(user)
+                setSessionNotice('')
+              }}
+            />
+
+            <RegisterForm />
+          </>
+        )}
       </main>
 
       <footer className="border-t border-stone-200 px-6 py-6 text-center text-xs leading-6 text-slate-500">

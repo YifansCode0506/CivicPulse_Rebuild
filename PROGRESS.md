@@ -399,7 +399,26 @@ Signed-in users can now create private events through the API. The next step is 
 
 #### Git handoff
 
-- Include `backend/src/main/java/com/civicpulse/backend/UserEventController.java` and `PROGRESS.md` in `feat: allow signed-in users to create events`.
+- Commit `72ab534` — `feat: allow signed-in users to create events`.
+- Local `main` and the locally recorded `origin/main` both pointed to this commit before Stage 4.4.
+
+### Stage 4.4 — Create events in the browser
+
+`App.tsx` displays `CreateEventForm` for signed-in users. The form shows character counts, checks for blank input, and sends the trimmed title and location to `POST /api/my-events`. A successful response clears the fields. If the server returns HTTP 401, the form calls `onSessionExpired` so the parent can show the sign-in form and a notice.
+
+#### Verification
+
+- The learner reported that the browser checks met expectations. These covered form visibility before and after sign-in, live character counts, rejection of a whitespace-only title, successful submission with cleared inputs, and hiding the form after sign-out.
+- The assistant reviewed both React files and ran `npm.cmd run build` and `npm.cmd run lint`. Both passed.
+- Read-only inspection of SQLite confirmed one **Community BBQ** at **Adelaide Park** (ID 2) alongside **Beach Cleanup** (ID 1). Both belong to the practice account. Neither event appeared in the public table, which still held two samples. No blank fields or foreign key violations were found.
+
+#### Stage summary
+
+Users can now save private events from the homepage. The final stage will display the current user's events and verify that a second account cannot see them.
+
+#### Git handoff
+
+- Include `frontend/src/App.tsx`, `frontend/src/CreateEventForm.tsx`, and `PROGRESS.md` in `feat: add event creation form for signed-in users`.
 - The learner will commit and push this stage from `main`.
 
 ## Current file map
@@ -409,6 +428,7 @@ Signed-in users can now create private events through the API. The next step is 
 | `frontend/src/App.tsx` | Homepage, event fetching, session lookup on load, signed-in identity display, and sign-out controls |
 | `frontend/src/RegisterForm.tsx` | Registration inputs, API submission, pending state, and success/error feedback |
 | `frontend/src/LoginForm.tsx` | Login inputs, API submission, pending state, and error feedback |
+| `frontend/src/CreateEventForm.tsx` | Event inputs, character counts, API submission, feedback, and session expiry callback |
 | `frontend/src/types.ts` | Shared frontend authenticated-user type |
 | `frontend/vite.config.ts` | React/Tailwind configuration and development API proxy |
 | `backend/pom.xml` | Backend dependencies and build configuration |
@@ -441,8 +461,8 @@ Stage 4 is the final stage. Work through one step at a time, with a check and a 
 
 1. **4.1 — Event ownership.** Verified and committed in `87843a7`.
 2. **4.2 — Input validation.** Verified and committed in `565de24`.
-3. **4.3 — Create events on the server.** Verified. Confirm the commit and push before moving on.
-4. **4.4 — Create events in the browser.** Connect the form to the API and show success or error feedback.
+3. **4.3 — Create events on the server.** Verified and committed in `72ab534`.
+4. **4.4 — Create events in the browser.** Verified. Confirm the commit and push before moving on.
 5. **4.5 — My Events and project close.** Show each user their own saved events. Verify that events persist after signing back in and that a second account cannot see the first account's events. Record the final outcome and finish the project with the Stage 4.5 commit and push.
 
 ## Useful commands
