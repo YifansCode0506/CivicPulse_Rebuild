@@ -351,7 +351,29 @@ The database can now associate events with their creators. SQLite enables foreig
 
 #### Git handoff
 
-- Include `backend/src/main/java/com/civicpulse/backend/DatabaseInitializer.java` and `PROGRESS.md` in `feat: link user events to their creators`.
+- Commit `87843a7` — `feat: link user events to their creators`.
+- Local `main` and the locally recorded `origin/main` both pointed to this commit before Stage 4.2.
+
+### Stage 4.2 — Validate event input
+
+`CreateEventRequest` accepts a title and a location. Both must contain non-whitespace text. The title may contain up to 100 characters and the location up to 200. Stage 4.3 will take the creator ID from the session.
+
+#### Verification
+
+Moving `CreateEventRequestTest.java` from `src/main/java` to `src/test/java` resolved the JUnit import errors. Maven makes the test dependencies available when compiling test sources.
+
+The learner ran `./mvnw.cmd "-Dtest=CreateEventRequestTest" test` after adding the boundary case. The saved Surefire report confirmed that one test method passed with no failures, errors, or skips. Its six checks covered the following inputs.
+
+- Accepted a typical event and an event with exactly 100 title characters and 200 location characters.
+- Rejected a whitespace-only title, an empty location, a 101-character title, and a 201-character location.
+
+#### Stage summary
+
+The request validation rules are verified. The next step is to apply them to the authenticated event creation endpoint. Continue with complete code examples and explanations so the learner can enter and run each step without fill-in exercises.
+
+#### Git handoff
+
+- Include `CreateEventRequest.java`, `CreateEventRequestTest.java`, and `PROGRESS.md` in `feat: validate event creation requests`.
 - The learner will commit and push this stage from `main`.
 
 ## Current file map
@@ -371,6 +393,7 @@ The database can now associate events with their creators. SQLite enables foreig
 | `backend/src/main/java/com/civicpulse/backend/PasswordConfig.java` | Shared password encoder configuration |
 | `backend/src/main/java/com/civicpulse/backend/RegisterRequest.java` | Registration input and validation rules |
 | `backend/src/main/java/com/civicpulse/backend/LoginRequest.java` | Login input and validation rules |
+| `backend/src/main/java/com/civicpulse/backend/CreateEventRequest.java` | Event title and location validation rules |
 | `backend/src/main/java/com/civicpulse/backend/StoredUser.java` | Internal database user record, including the password hash |
 | `backend/src/main/java/com/civicpulse/backend/UserRepository.java` | Parameterized lookup of a user by email |
 | `backend/src/main/java/com/civicpulse/backend/AuthenticatedUser.java` | Verified identity containing no password hash |
@@ -380,6 +403,7 @@ The database can now associate events with their creators. SQLite enables foreig
 | `backend/src/main/java/com/civicpulse/backend/SessionController.java` | HTTP login, current-user lookup, and logout endpoints |
 | `backend/src/test/java/com/civicpulse/backend/PasswordEncodingTest.java` | Password encoding and matching checks |
 | `backend/src/test/java/com/civicpulse/backend/LoginRequestTest.java` | Valid, empty-password, and invalid-email input checks |
+| `backend/src/test/java/com/civicpulse/backend/CreateEventRequestTest.java` | Normal, blank, overlong, and exact-limit event inputs |
 | `backend/src/test/java/com/civicpulse/backend/UserRepositoryTest.java` | User lookup checks against an isolated temporary SQLite database |
 | `backend/src/test/java/com/civicpulse/backend/AuthenticationServiceTest.java` | Correct-password, wrong-password, and unknown-account checks |
 | `backend/src/test/java/com/civicpulse/backend/LoginSessionServiceTest.java` | Session renewal, identity retrieval, anonymous access, and invalidation checks |
@@ -388,8 +412,8 @@ The database can now associate events with their creators. SQLite enables foreig
 
 Stage 4 is the final stage. Work through one step at a time, with a check and a Git commit for each.
 
-1. **4.1 — Event ownership.** Verified. Confirm the commit and push before moving on.
-2. **4.2 — Input validation.** Define and test the event creation request.
+1. **4.1 — Event ownership.** Verified and committed in `87843a7`.
+2. **4.2 — Input validation.** Verified. Confirm the commit and push before moving on.
 3. **4.3 — Create events on the server.** Require a signed-in user and take the creator ID from the session.
 4. **4.4 — Create events in the browser.** Connect the form to the API and show success or error feedback.
 5. **4.5 — My Events and project close.** Show each user their own saved events. Verify that events persist after signing back in and that a second account cannot see the first account's events. Record the final outcome and finish the project with the Stage 4.5 commit and push.
