@@ -3,3 +3,9 @@ export type AuthenticatedUser = {
   email: string
   role: 'USER' | 'ADMIN'
 }
+
+export type CommunityEvent = {
+  id: number
+  title: string
+  location: string
+}

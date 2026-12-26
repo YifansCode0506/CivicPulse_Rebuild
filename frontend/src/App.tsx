@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import RegisterForm from './RegisterForm'
 import LoginForm from './LoginForm'
 import CreateEventForm from './CreateEventForm'
-import type { AuthenticatedUser } from './types'
+import MyEvents from './MyEvents'
+import type { AuthenticatedUser, CommunityEvent } from './types'
 
 function App() {
   const sectionTitle = 'Explore our community';
@@ -13,11 +14,7 @@ function App() {
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
   const [sessionNotice, setSessionNotice] = useState('')
-  type CommunityEvent = {
-      id: number
-      title: string
-      location: string
-    }
+  const [eventsVersion, setEventsVersion] = useState(0)
 
   const [events, setEvents] = useState<CommunityEvent[]>([])
   const [loading, setLoading] = useState(true)
@@ -102,13 +99,13 @@ function App() {
       ignore = true
     }
   }, [])
-  function handleSessionExpired() {
+  const handleSessionExpired = useCallback(() => {
     setCurrentUser(null)
     setSignOutError('')
     setSessionNotice(
       'Your session has expired. Please sign in again.',
     )
-  }
+  }, [])
   async function handleSignOut() {
     if (signingOut) {
       return
@@ -236,6 +233,14 @@ function App() {
             </section>
 
             <CreateEventForm
+              onSessionExpired={handleSessionExpired}
+              onEventCreated={() => {
+                setEventsVersion((previous) => previous + 1)
+              }}
+            />
+
+            <MyEvents
+              key={`${currentUser.id}-${eventsVersion}`}
               onSessionExpired={handleSessionExpired}
             />
           </>

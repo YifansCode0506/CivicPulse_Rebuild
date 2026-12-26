@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-26 (Australia/Adelaide)
 
-This log records the learning sessions so far, their verified outcomes, and the next small step. A step is marked verified only when supported by an observed result or a reported check. Files being present does not by itself confirm that they work in the browser.
+The agreed Stage 4 feature scope is complete. The learner's final Git commit and push are pending. This log distinguishes learner-reported browser checks, automated tests, and direct inspection of the local database.
 
 ## Project direction
 
@@ -15,7 +15,7 @@ This log records the learning sessions so far, their verified outcomes, and the 
 - Project-facing text and documentation use English; teaching explanations use Chinese.
 - Learning approach: the learner writes code and runs commands, one small verifiable stage at a time. The assistant can inspect files and explain results; direct edits are made when specifically requested.
 - From 2026-12-12, each stage follows this workflow: implement, verify, update this log, then have the learner commit and push the stage before starting the next one.
-- The learner temporarily deferred Git submission during Stages 2.4–2.6, then asked to resume after verifying HTTP logout. These stages will share one Git checkpoint; later stages return to the normal verification-and-submission workflow unless requested otherwise.
+- The learner combined Stages 2.4–2.6 in one Git commit after verifying HTTP logout.
 
 ## Session 1 — 2026-12-04 to 2026-12-05
 
@@ -418,8 +418,33 @@ Users can now save private events from the homepage. The final stage will displa
 
 #### Git handoff
 
-- Include `frontend/src/App.tsx`, `frontend/src/CreateEventForm.tsx`, and `PROGRESS.md` in `feat: add event creation form for signed-in users`.
-- The learner will commit and push this stage from `main`.
+- Commit `eba0646` — `feat: add event creation form for signed-in users`.
+- Local `main` and the locally recorded `origin/main` both pointed to this commit before Stage 4.5.
+
+### Stage 4.5 — My Events and project close
+
+#### 4.5.1 — Read the signed-in user's events
+
+`GET /api/my-events` takes the user ID from the server session and binds it to `WHERE creator_id = ?`. The query orders rows by descending ID. The endpoint sends `Cache-Control: no-store` and returns HTTP 401 for a missing session. The learner confirmed that anonymous access failed and the signed-in practice account received its two events in the expected order.
+
+#### 4.5.2 — Display and refresh My Events
+
+`MyEvents.tsx` displays the private list and handles loading, errors, an empty result, and an expired session. A successful creation triggers `onEventCreated` in the form. The parent increments `eventsVersion`, changing the list's React key so it reloads from the API. Both lists share the `CommunityEvent` type.
+
+The learner reported that the two existing events appeared, **Weekend Football** at **Adelaide Oval** appeared first without a manual refresh, all three events survived a page reload, and signing out hid the private list and form while the public samples stayed visible.
+
+#### 4.5.3 — Final verification
+
+- The assistant ran `npm.cmd run build` and `npm.cmd run lint`. Both passed.
+- The complete Maven test suite passed in a temporary project copy using Maven 3.10.2. All eight tests ran with zero failures, errors, or skips.
+- A separate local HTTP check used a temporary SQLite database and independent sessions for two test accounts. Both accounts started with empty lists. Account A created two events and account B created one. A saw only its two events, newest first, and B saw only its own. Signing out of A caused its next private read to return 401. Signing back in restored A's list, and B's list stayed unchanged. Anonymous reads and writes returned 401. The public list retained its two samples.
+- Read-only inspection of the learner's database found **Weekend Football**, **Community BBQ**, and **Beach Cleanup** under the practice account. None appeared in the public table. SQLite reported no foreign key violations. The temporary accounts and their events never entered this database.
+
+#### Project summary
+
+The learner built a React and TypeScript homepage backed by Spring Boot and SQLite. A user can register, sign in, refresh the page, create private events, view their own events, and sign out. The public homepage lists the two original samples. The backend checks ownership using the session before it returns personal records.
+
+The main concepts practised were controlled inputs, callbacks and effects, HTTP status codes, server sessions, input validation, parameterized SQL, foreign keys, and testing with separate accounts. This completes the agreed project scope. No additional development stages are planned.
 
 ## Current file map
 
@@ -429,13 +454,14 @@ Users can now save private events from the homepage. The final stage will displa
 | `frontend/src/RegisterForm.tsx` | Registration inputs, API submission, pending state, and success/error feedback |
 | `frontend/src/LoginForm.tsx` | Login inputs, API submission, pending state, and error feedback |
 | `frontend/src/CreateEventForm.tsx` | Event inputs, character counts, API submission, feedback, and session expiry callback |
-| `frontend/src/types.ts` | Shared frontend authenticated-user type |
+| `frontend/src/MyEvents.tsx` | Load and display personal events for the signed-in user |
+| `frontend/src/types.ts` | Shared authenticated-user and community-event types |
 | `frontend/vite.config.ts` | React/Tailwind configuration and development API proxy |
 | `backend/pom.xml` | Backend dependencies and build configuration |
 | `backend/src/main/java/com/civicpulse/backend/HealthController.java` | Health endpoint |
 | `backend/src/main/java/com/civicpulse/backend/CommunityEvent.java` | Event response data |
 | `backend/src/main/java/com/civicpulse/backend/EventController.java` | Query events from SQLite |
-| `backend/src/main/java/com/civicpulse/backend/UserEventController.java` | Create private events using the signed-in user's ID |
+| `backend/src/main/java/com/civicpulse/backend/UserEventController.java` | Create and list private events using the signed-in user's ID |
 | `backend/src/main/java/com/civicpulse/backend/DatabaseInitializer.java` | Create users, sample events, and user-owned events tables and seed the public samples |
 | `backend/src/main/java/com/civicpulse/backend/PasswordConfig.java` | Shared password encoder configuration |
 | `backend/src/main/java/com/civicpulse/backend/RegisterRequest.java` | Registration input and validation rules |
@@ -455,15 +481,13 @@ Users can now save private events from the homepage. The final stage will displa
 | `backend/src/test/java/com/civicpulse/backend/AuthenticationServiceTest.java` | Correct-password, wrong-password, and unknown-account checks |
 | `backend/src/test/java/com/civicpulse/backend/LoginSessionServiceTest.java` | Session renewal, identity retrieval, anonymous access, and invalidation checks |
 
-## Resume here next time
-
-Stage 4 is the final stage. Work through one step at a time, with a check and a Git commit for each.
+## Final Git checklist
 
 1. **4.1 — Event ownership.** Verified and committed in `87843a7`.
 2. **4.2 — Input validation.** Verified and committed in `565de24`.
 3. **4.3 — Create events on the server.** Verified and committed in `72ab534`.
-4. **4.4 — Create events in the browser.** Verified. Confirm the commit and push before moving on.
-5. **4.5 — My Events and project close.** Show each user their own saved events. Verify that events persist after signing back in and that a second account cannot see the first account's events. Record the final outcome and finish the project with the Stage 4.5 commit and push.
+4. **4.4 — Create events in the browser.** Verified and committed in `eba0646`.
+5. **4.5 — My Events and project close.** Verification complete. The learner will commit the controller, four frontend files, and this log with `feat: show and refresh the signed-in user's events`, push to `origin/main`, and check for a clean working tree.
 
 ## Useful commands
 
@@ -502,27 +526,4 @@ npm.cmd run build
 npm.cmd run lint
 ```
 
-Press `Ctrl+C` in each running server terminal to stop it. This document update did not start servers or rerun tests.
-
-## Format for future session entries
-
-Append or update an entry when a learning stage or session is wrapped up, and update the resume checklist. Include its acceptance results and Git checkpoint before proceeding to the next stage:
-
-```markdown
-## Session N — YYYY-MM-DD
-
-### Completed and verified
-- Changes made and the evidence that verified them.
-
-### Implemented, awaiting acceptance checks
-- Work present in files but not yet confirmed by the learner or a check.
-
-### Concepts learned
-- The main programming concepts practised.
-
-### Stage summary
-A short description of the new capability and its current limits.
-
-### Next small step
-One concrete task and its acceptance criteria.
-```
+Press `Ctrl+C` in each running server terminal to stop it.

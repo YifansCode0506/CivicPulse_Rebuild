@@ -3,10 +3,12 @@ import type { FormEvent } from 'react'
 
 type CreateEventFormProps = {
   onSessionExpired: () => void
+  onEventCreated: () => void
 }
 
 function CreateEventForm({
   onSessionExpired,
+  onEventCreated,
 }: CreateEventFormProps) {
   const [title, setTitle] = useState('')
   const [location, setLocation] = useState('')
@@ -48,6 +50,7 @@ function CreateEventForm({
         setMessage('Event created successfully.')
         setTitle('')
         setLocation('')
+        onEventCreated()
       } else if (response.status === 401) {
         onSessionExpired()
       } else if (response.status === 400) {
