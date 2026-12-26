@@ -10,8 +10,8 @@ This log records the learning sessions so far, their verified outcomes, and the 
 - Frontend: React, TypeScript, Vite, and Tailwind CSS.
 - Backend: Java and Spring Boot. This replaced the original Flask/Python plan.
 - Database: SQLite, accessed through JDBC.
-- First-version goal: registration and login, event creation, administrator approval, then public display of approved events.
-- Out of scope for this version: business promotions, comments, and following.
+- The project ends after Stage 4.5. Users can register, sign in, create events, view their own events in **My Events**, and sign out.
+- The learner removed Stages 5 and 6 from the plan on 2026-12-26. Administrator review and public release of user-created events are out of scope, along with business promotions, comments, and following.
 - Project-facing text and documentation use English; teaching explanations use Chinese.
 - Learning approach: the learner writes code and runs commands, one small verifiable stage at a time. The assistant can inspect files and explain results; direct edits are made when specifically requested.
 - From 2026-12-12, each stage follows this workflow: implement, verify, update this log, then have the learner commit and push the stage before starting the next one.
@@ -332,7 +332,26 @@ The homepage now supports sign-in, session lookup on refresh, and sign-out. Refr
 
 #### Git handoff
 
-- Include `frontend/src/App.tsx` and `PROGRESS.md` in `feat: add browser sign-out`.
+- Commit `383813c` — `feat: add browser sign-out`.
+- Local `main` and the locally recorded `origin/main` both pointed to this commit, with a clean working tree before the roadmap update.
+
+### Stage 4.1 — Link events to their creators
+
+The learner added `user_events` in `DatabaseInitializer.java`. Each event has an ID, a title, a location, and a required `creator_id` that references `users.id`. One user can own many events. The public endpoint still reads only the sample `events` table.
+
+#### Verification
+
+- The learner reported no issues with the startup, restart, and public event checks.
+- Read-only inspection of the application database confirmed the four columns, the foreign key, and both original sample events. `PRAGMA foreign_key_check` reported no violations.
+- A separate in-memory SQLite database using the same table definitions accepted two events for one user and rejected an event for a missing user with foreign key enforcement enabled. No test rows were written to the application database.
+
+#### Stage summary
+
+The database can now associate events with their creators. SQLite enables foreign key checks per connection. Stage 4.3 must enable them on the connection used to insert events and obtain the creator ID from the authenticated session.
+
+#### Git handoff
+
+- Include `backend/src/main/java/com/civicpulse/backend/DatabaseInitializer.java` and `PROGRESS.md` in `feat: link user events to their creators`.
 - The learner will commit and push this stage from `main`.
 
 ## Current file map
@@ -348,7 +367,7 @@ The homepage now supports sign-in, session lookup on refresh, and sign-out. Refr
 | `backend/src/main/java/com/civicpulse/backend/HealthController.java` | Health endpoint |
 | `backend/src/main/java/com/civicpulse/backend/CommunityEvent.java` | Event response data |
 | `backend/src/main/java/com/civicpulse/backend/EventController.java` | Query events from SQLite |
-| `backend/src/main/java/com/civicpulse/backend/DatabaseInitializer.java` | Create tables and seed sample events |
+| `backend/src/main/java/com/civicpulse/backend/DatabaseInitializer.java` | Create users, sample events, and user-owned events tables and seed the public samples |
 | `backend/src/main/java/com/civicpulse/backend/PasswordConfig.java` | Shared password encoder configuration |
 | `backend/src/main/java/com/civicpulse/backend/RegisterRequest.java` | Registration input and validation rules |
 | `backend/src/main/java/com/civicpulse/backend/LoginRequest.java` | Login input and validation rules |
@@ -367,13 +386,13 @@ The homepage now supports sign-in, session lookup on refresh, and sign-out. Refr
 
 ## Resume here next time
 
-1. Confirm the Stage 3.3 commit and push. Check Git state before repeating submission commands.
-2. Stage 4.1 will cover how to link each new event to its creator while preserving the existing sample events.
-3. Add authenticated event creation, first in the backend and then in the frontend.
-4. Add administrator approval, first in the backend and then in the frontend.
-5. Restrict public event listing to approved events and verify the complete workflow.
+Stage 4 is the final stage. Work through one step at a time, with a check and a Git commit for each.
 
-The sequence above is a roadmap, not a request to implement all steps at once.
+1. **4.1 — Event ownership.** Verified. Confirm the commit and push before moving on.
+2. **4.2 — Input validation.** Define and test the event creation request.
+3. **4.3 — Create events on the server.** Require a signed-in user and take the creator ID from the session.
+4. **4.4 — Create events in the browser.** Connect the form to the API and show success or error feedback.
+5. **4.5 — My Events and project close.** Show each user their own saved events. Verify that events persist after signing back in and that a second account cannot see the first account's events. Record the final outcome and finish the project with the Stage 4.5 commit and push.
 
 ## Useful commands
 

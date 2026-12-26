@@ -15,6 +15,7 @@ public class DatabaseInitializer implements CommandLineRunner {
             );
             var statement = connection.createStatement()
         ) {
+            statement.execute("PRAGMA foreign_keys = ON");
             statement.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS events (
                     id INTEGER PRIMARY KEY,
@@ -33,6 +34,17 @@ public class DatabaseInitializer implements CommandLineRunner {
                 )
             """);
             System.out.println("Users table is ready.");
+            statement.executeUpdate("""
+                CREATE TABLE IF NOT EXISTS user_events (
+                    id INTEGER PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    location TEXT NOT NULL,
+                    creator_id INTEGER NOT NULL,
+                    FOREIGN KEY (creator_id) REFERENCES users(id)
+                )
+            """);
+
+            System.out.println("User events table is ready.");
 
 
             int insertedCount = statement.executeUpdate("""
