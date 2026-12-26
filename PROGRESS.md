@@ -373,7 +373,33 @@ The request validation rules are verified. The next step is to apply them to the
 
 #### Git handoff
 
-- Include `CreateEventRequest.java`, `CreateEventRequestTest.java`, and `PROGRESS.md` in `feat: validate event creation requests`.
+- Commit `565de24` — `feat: validate event creation requests`.
+- Local `main` and the locally recorded `origin/main` both pointed to this commit before Stage 4.3.
+
+### Stage 4.3 — Create events for the signed-in user
+
+`UserEventController` handles JSON requests to `POST /api/my-events`. It checks the session and validates the event details before inserting a row into `user_events`. The controller takes the creator ID from the session, trims the title and location, and enables foreign key checks on the connection used for the insert.
+
+#### Verification
+
+The learner confirmed all four manual PowerShell checks.
+
+| Request | Result |
+| --- | --- |
+| Create an event without a session | HTTP 401 |
+| Sign in with the practice account | Returned the expected user |
+| Create a valid event with the saved session | HTTP 201 |
+| Submit an empty title with the saved session | HTTP 400 |
+
+Read-only inspection of SQLite found exactly one row in `user_events`. Event 1 was **Beach Cleanup** at **Glenelg Beach**, and its `creator_id` matched the practice account's ID of 1. There were no blank fields or foreign key violations. The public `events` table still contained two rows and no copy of the new event.
+
+#### Stage summary
+
+Signed-in users can now create private events through the API. The next step is to submit the same title and location from a React form.
+
+#### Git handoff
+
+- Include `backend/src/main/java/com/civicpulse/backend/UserEventController.java` and `PROGRESS.md` in `feat: allow signed-in users to create events`.
 - The learner will commit and push this stage from `main`.
 
 ## Current file map
@@ -389,6 +415,7 @@ The request validation rules are verified. The next step is to apply them to the
 | `backend/src/main/java/com/civicpulse/backend/HealthController.java` | Health endpoint |
 | `backend/src/main/java/com/civicpulse/backend/CommunityEvent.java` | Event response data |
 | `backend/src/main/java/com/civicpulse/backend/EventController.java` | Query events from SQLite |
+| `backend/src/main/java/com/civicpulse/backend/UserEventController.java` | Create private events using the signed-in user's ID |
 | `backend/src/main/java/com/civicpulse/backend/DatabaseInitializer.java` | Create users, sample events, and user-owned events tables and seed the public samples |
 | `backend/src/main/java/com/civicpulse/backend/PasswordConfig.java` | Shared password encoder configuration |
 | `backend/src/main/java/com/civicpulse/backend/RegisterRequest.java` | Registration input and validation rules |
@@ -413,8 +440,8 @@ The request validation rules are verified. The next step is to apply them to the
 Stage 4 is the final stage. Work through one step at a time, with a check and a Git commit for each.
 
 1. **4.1 — Event ownership.** Verified and committed in `87843a7`.
-2. **4.2 — Input validation.** Verified. Confirm the commit and push before moving on.
-3. **4.3 — Create events on the server.** Require a signed-in user and take the creator ID from the session.
+2. **4.2 — Input validation.** Verified and committed in `565de24`.
+3. **4.3 — Create events on the server.** Verified. Confirm the commit and push before moving on.
 4. **4.4 — Create events in the browser.** Connect the form to the API and show success or error feedback.
 5. **4.5 — My Events and project close.** Show each user their own saved events. Verify that events persist after signing back in and that a second account cannot see the first account's events. Record the final outcome and finish the project with the Stage 4.5 commit and push.
 
